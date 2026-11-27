@@ -1,0 +1,39 @@
+Source: rumdl
+Section: devel
+Priority: optional
+Maintainer: Robert August Vincent II <pillarsdotnet@gmail.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ help2man,
+Standards-Version: 4.7.0
+Homepage: https://github.com/rvben/rumdl
+Rules-Requires-Root: no
+Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/rumdl-debian.git
+Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/rumdl-debian
+
+Package: rumdl
+Architecture: amd64
+Multi-Arch: foreign
+# ${misc:Depends} alone. The binary is statically linked, so it has no library
+# dependencies to declare, and naming one to fill the field would be false.
+# dpkg omits the field when the substitution is empty, which is correct and is
+# NOT the same as emitting an empty "Depends:" - that crashes
+# apt-xapian-index's relations plugin and aborts the index rebuild for the
+# whole system (Debian #1155492, Launchpad #2177236).
+Depends:
+ ${misc:Depends},
+Description: fast Markdown linter and formatter
+ rumdl checks and formats Markdown, implementing the rules of markdownlint -
+ MD001 through MD059 - in a single binary with no Node.js runtime to install.
+ It can fix most of what it finds, explain any rule from the command line, and
+ run as a language server for editor integration.
+ .
+ It reads markdownlint's own configuration files as well as its own, so an
+ existing project's rules carry over, and it can import a markdownlint
+ configuration outright.
+ .
+ This package repackages the upstream release binary, which is built against
+ musl and statically linked, verified at build time against the checksum
+ upstream publishes beside it. Unlike a bare binary drop it also ships bash,
+ zsh and fish completions and a manual page documenting every subcommand, all
+ generated from the shipped binary.

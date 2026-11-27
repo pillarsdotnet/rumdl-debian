@@ -1,0 +1,89 @@
+#!/usr/bin/make -f
+#
+# A binary repack. rumdl is Rust, and building from source would mean vendoring
+# a large crate graph; upstream publishes a statically linked musl binary, so
+# this packages that.
+#
+# TWO CHECKSUM FILES, as in the ruff and uv packages and for the same reason:
+#
+#   debian/upstream/checksums      upstream's own published sum, covering the
+#                                  TARBALL. Authoritative, checked by
+#                                  debian/orig-source.sh, because dpkg-source
+#                                  unpacks the orig before this file runs so
+#                                  the build never sees the tarball.
+#
+#   debian/upstream/binary-sha256  the binary's own sum, recorded here, so the
+#                                  build has something to verify after that
+#                                  unpacking. Weaker alone, but the .dsc
+#                                  records the orig tarball's checksum, so the
+#                                  chain back to upstream's sum holds.
+#
+# NOTHING IS DOWNLOADED AT BUILD TIME. See debian/orig-source.sh.
+
+include /usr/share/dpkg/pkg-info.mk
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	sha256sum --check --strict debian/upstream/binary-sha256
+	mkdir -p debian/staged
+	install -m 0755 rumdl debian/staged/rumdl
+	for shell in bash zsh fish; do \
+	    ./debian/staged/rumdl completions $$shell \
+	        > debian/staged/rumdl.$$shell; \
+	done
+	# A manual page covering every subcommand. The generator is shared with
+	# the ruff, jujutsu, uv and lazyjira packages in this estate; see the
+	# notes in it for why help2man alone is not enough for a dispatcher,
+	# and for what the page deliberately does not cover.
+	./debian/make-manpage.sh ./debian/staged/rumdl \
+	    "$(DEB_VERSION_UPSTREAM)" debian/staged/rumdl.1 \
+	    "fast Markdown linter and formatter"
+
+override_dh_auto_install:
+	install -D -m 0755 debian/staged/rumdl debian/rumdl/usr/bin/rumdl
+	install -D -m 0644 debian/staged/rumdl.1 \
+	    debian/rumdl/usr/share/man/man1/rumdl.1
+	install -D -m 0644 debian/staged/rumdl.bash \
+	    debian/rumdl/usr/share/bash-completion/completions/rumdl
+	install -D -m 0644 debian/staged/rumdl.zsh \
+	    debian/rumdl/usr/share/zsh/vendor-completions/_rumdl
+	install -D -m 0644 debian/staged/rumdl.fish \
+	    debian/rumdl/usr/share/fish/vendor_completions.d/rumdl.fish
+
+override_dh_auto_test:
+	./debian/staged/rumdl --version
+	# And that it actually lints. --no-config IS NOT OPTIONAL HERE, for the
+	# reason the ruff package in this estate found the hard way: without it
+	# rumdl searches upward for configuration and finds whatever the build
+	# host happens to have, so the result depends on the builder's
+	# directories rather than on the package. A build that behaves
+	# differently per machine is not a build.
+	mkdir -p debian/staged
+	printf '# Title\nsome text   \n' > debian/staged/bad.md
+	./debian/staged/rumdl check --no-config debian/staged/bad.md 2>&1 \
+	    | grep -q 'MD009' \
+	    || { echo "rumdl did not report MD009 on trailing spaces" >&2; exit 1; }
+	./debian/staged/rumdl check --no-config debian/staged/bad.md 2>&1 \
+	    | grep -q 'MD022' \
+	    || { echo "rumdl did not report MD022 on a crowded heading" >&2; exit 1; }
+	# And that a clean file reports clean, so the test cannot pass merely by
+	# the binary complaining about everything.
+	printf '# Title\n\nSome text.\n' > debian/staged/good.md
+	./debian/staged/rumdl check --no-config debian/staged/good.md 2>&1 \
+	    | grep -q 'No issues found' \
+	    || { echo "rumdl reported issues in a clean file" >&2; exit 1; }
+
+override_dh_auto_clean:
+	dh_auto_clean
+	$(RM) -r debian/staged
+
+# Statically linked: nothing dynamic to scan, and leaving this on would leave
+# ${shlibs:Depends} unresolved and emit an empty Depends field.
+override_dh_shlibdeps:
+
+# Upstream ships it stripped already - measured, "file" reports "stripped".
+override_dh_strip:

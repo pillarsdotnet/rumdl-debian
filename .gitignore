@@ -1,0 +1,13 @@
+# Upstream payload, fetched and verified by debian/orig-source.sh rather than
+# committed.
+/rumdl
+/LICENSE
+
+# debhelper build products
+/debian/.debhelper/
+/debian/debhelper-build-stamp
+/debian/files
+/debian/staged/
+/debian/rumdl/
+/debian/*.substvars
+/debian/*.debhelper.log

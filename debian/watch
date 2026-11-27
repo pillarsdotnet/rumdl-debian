@@ -1,0 +1,8 @@
+version=4
+# NOTIFICATION, and fetching too, but NOT verification - see
+# debian/orig-source.sh. Upstream publishes a per-artifact .sha256 rather than
+# a single sums file or a signature, which is not a shape uscan's checksum
+# support handles. Use "uscan --report".
+opts="filenamemangle=s%.*/v?([\d.]+)/rumdl-v[\d.]+-x86_64-unknown-linux-musl\.tar\.gz%rumdl-$1.tar.gz%" \
+  https://github.com/rvben/rumdl/releases \
+  (?:.*?/)?v?([\d.]+)/rumdl-v[\d.]+-x86_64-unknown-linux-musl\.tar\.gz debian uupdate
