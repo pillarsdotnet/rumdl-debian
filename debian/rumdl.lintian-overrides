@@ -1,8 +1,5 @@
-# Statically linked against musl ON PURPOSE: it is what upstream publishes, and
-# it is why this package declares no library dependencies. Building it
-# dynamically would mean building from source, which for a Rust program means
-# vendoring a large crate graph.
-rumdl: statically-linked-binary [usr/bin/rumdl]
+# The statically-linked-binary override is gone: this is built from source
+# against glibc now, not a repack of upstream's musl binary.
 
 # Not going to Debian, so there is no ITP bug for a first upload to close.
 rumdl: initial-upload-closes-no-bugs
