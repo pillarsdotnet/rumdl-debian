@@ -32,7 +32,7 @@ Build-Depends:
 Standards-Version: 4.7.4
 Homepage: https://github.com/rvben/rumdl
 Rules-Requires-Root: no
-Vcs-Git: ssh://forgejo@forgejo.bobbalisa.org:65432/pillarsdotnet/rumdl-debian.git
+Vcs-Git: https://forgejo.bobbalisa.org/pillarsdotnet/rumdl-debian.git
 Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/rumdl-debian
 
 Package: rumdl
