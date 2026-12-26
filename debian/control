@@ -32,8 +32,8 @@ Build-Depends:
 Standards-Version: 4.7.4
 Homepage: https://github.com/rvben/rumdl
 Rules-Requires-Root: no
-Vcs-Git: https://forgejo.bobbalisa.org/pillarsdotnet/rumdl-debian.git
-Vcs-Browser: https://forgejo.bobbalisa.org/pillarsdotnet/rumdl-debian
+Vcs-Git: https://github.com/pillarsdotnet/rumdl-debian.git
+Vcs-Browser: https://github.com/pillarsdotnet/rumdl-debian
 
 Package: rumdl
 Architecture: amd64
